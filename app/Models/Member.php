@@ -1,0 +1,10 @@
+Schema::create('members', function (Blueprint $table) {
+    $table->id();
+    $table->string('member_code')->unique();
+    $table->string('name');
+    $table->string('phone', 30)->nullable();
+    $table->text('address')->nullable();
+    $table->enum('status', ['ACTIVE', 'SUSPENDED'])->default('ACTIVE');
+    $table->date('joined_at');
+    $table->timestamps();
+});
