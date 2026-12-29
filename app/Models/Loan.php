@@ -1,12 +1,45 @@
-Schema::create('loans', function (Blueprint $table) {
-    $table->id();
-    $table->string('loan_code')->unique();
-    $table->foreignId('member_id')->constrained()->cascadeOnDelete();
-    $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-    $table->date('loan_date');
-    $table->date('due_date');
-    $table->date('return_date')->nullable();
-    $table->enum('status', ['BORROWED', 'RETURNED', 'OVERDUE'])->default('BORROWED');
-    $table->unsignedInteger('fine_amount')->default(0);
-    $table->timestamps();
-});
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Loan extends Model
+{
+    protected $fillable = [
+        'loan_code',
+        'member_id',
+        'user_id',
+        'loan_date',
+        'due_date',
+        'return_date',
+        'status',
+        'fine_amount',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'loan_date' => 'date',
+            'due_date' => 'date',
+            'return_date' => 'date',
+        ];
+    }
+
+    public function member(): BelongsTo
+    {
+        return $this->belongsTo(Member::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function details(): HasMany
+    {
+        return $this->hasMany(LoanDetail::class);
+    }
+}

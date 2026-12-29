@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Book;
+use App\Models\Category;
+use Illuminate\Http\Request;
+
+class BookController extends Controller
+{
+    public function index(Request $request)
+    {
+        $q = $request->string('q')->toString();
+
+        $books = Book::with('category')
+            ->when($q, function ($query) use ($q) {
+                $query->where(function ($sub) use ($q) {
+                    $sub->where('title', 'like', "%{$q}%")
+                        ->orWhere('author', 'like', "%{$q}%")
+                        ->orWhere('isbn', 'like', "%{$q}%");
+                });
+            })
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('books.index', compact('books', 'q'));
+    }
+
+    public function create()
+    {
+        $categories = Category::orderBy('name')->get();
+        return view('books.create', compact('categories'));
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'category_id' => ['required', 'exists:categories,id'],
+            'isbn' => ['required', 'string', 'max:50', 'unique:books,isbn'],
+            'title' => ['required', 'string', 'max:200'],
+            'author' => ['required', 'string', 'max:150'],
+            'publisher' => ['nullable', 'string', 'max:150'],
+            'publish_year' => ['nullable', 'integer', 'min:1900', 'max:' . date('Y')],
+            'shelf_location' => ['nullable', 'string', 'max:50'],
+            'stock_total' => ['required', 'integer', 'min:0'],
+        ]);
+
+        $data['stock_available'] = $data['stock_total'];
+        Book::create($data);
+
+        return redirect()->route('books.index')->with('success', 'Buku berhasil ditambahkan.');
+    }
+
+    public function edit(Book $book)
+    {
+        $categories = Category::orderBy('name')->get();
+        return view('books.edit', compact('book', 'categories'));
+    }
+
+    public function update(Request $request, Book $book)
+    {
+        $data = $request->validate([
+            'category_id' => ['required', 'exists:categories,id'],
+            'isbn' => ['required', 'string', 'max:50', 'unique:books,isbn,' . $book->id],
+            'title' => ['required', 'string', 'max:200'],
+            'author' => ['required', 'string', 'max:150'],
+            'publisher' => ['nullable', 'string', 'max:150'],
+            'publish_year' => ['nullable', 'integer', 'min:1900', 'max:' . date('Y')],
+            'shelf_location' => ['nullable', 'string', 'max:50'],
+            'stock_total' => ['required', 'integer', 'min:0'],
+        ]);
+
+        $borrowedCount = max(0, $book->stock_total - $book->stock_available);
+        if ($data['stock_total'] < $borrowedCount) {
+            return back()->withErrors([
+                'stock_total' => "Stok total tidak boleh kurang dari jumlah yang sedang dipinjam ({$borrowedCount}).",
+            ])->withInput();
+        }
+
+        $data['stock_available'] = $data['stock_total'] - $borrowedCount;
+        $book->update($data);
+
+        return redirect()->route('books.index')->with('success', 'Buku berhasil diperbarui.');
+    }
+
+    public function destroy(Book $book)
+    {
+        if ($book->loanDetails()->exists()) {
+            return back()->withErrors(['book' => 'Buku sudah punya riwayat transaksi dan tidak bisa dihapus.']);
+        }
+
+        $book->delete();
+        return redirect()->route('books.index')->with('success', 'Buku dihapus.');
+    }
+}

@@ -1,13 +1,32 @@
-Schema::create('books', function (Blueprint $table) {
-    $table->id();
-    $table->foreignId('category_id')->constrained()->cascadeOnDelete();
-    $table->string('isbn')->unique();
-    $table->string('title');
-    $table->string('author');
-    $table->string('publisher')->nullable();
-    $table->year('publish_year')->nullable();
-    $table->string('shelf_location', 50)->nullable();
-    $table->unsignedInteger('stock_total')->default(0);
-    $table->unsignedInteger('stock_available')->default(0);
-    $table->timestamps();
-});
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Book extends Model
+{
+    protected $fillable = [
+        'category_id',
+        'isbn',
+        'title',
+        'author',
+        'publisher',
+        'publish_year',
+        'shelf_location',
+        'stock_total',
+        'stock_available',
+    ];
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function loanDetails(): HasMany
+    {
+        return $this->hasMany(LoanDetail::class);
+    }
+}
