@@ -1,58 +1,186 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daftar Peminjaman</title>
-</head>
-<body style="font-family: sans-serif; background: #F8F0E1; padding: 24px;">
-    <div style="max-width: 1020px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 10px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-            <h2 style="margin: 0; color: #0D6E5D;">Daftar Peminjaman</h2>
-            <div style="display: flex; gap: 10px;">
-                <a href="/dashboard">Dashboard</a>
-                <a href="{{ route('books.index') }}">Buku</a>
-                <a href="{{ route('members.index') }}">Anggota</a>
-                <a href="{{ route('loans.create') }}" style="padding: 8px 14px; background: #0D6E5D; color: #fff; text-decoration: none; border-radius: 6px;">+ Pinjam Buku</a>
-            </div>
-        </div>
+@extends('layouts.app')
 
-        @if (session('success'))
-            <p style="color: #0D6E5D;">{{ session('success') }}</p>
-        @endif
+@section('title', 'Daftar Peminjaman')
 
-        <table border="1" cellpadding="8" cellspacing="0" width="100%" style="border-collapse: collapse;">
-            <thead>
-                <tr style="background: #f3f4f6;">
-                    <th>Kode</th>
-                    <th>Anggota</th>
-                    <th>Tgl Pinjam</th>
-                    <th>Jatuh Tempo</th>
-                    <th>Status</th>
-                    <th>Denda</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($loans as $loan)
-                    <tr>
-                        <td>{{ $loan->loan_code }}</td>
-                        <td>{{ $loan->member->name }}</td>
-                        <td>{{ $loan->loan_date->format('Y-m-d') }}</td>
-                        <td>{{ $loan->due_date->format('Y-m-d') }}</td>
-                        <td>{{ $loan->status }}</td>
-                        <td>Rp {{ number_format($loan->fine_amount, 0, ',', '.') }}</td>
-                        <td><a href="{{ route('loans.show', $loan) }}">Detail / Kembali</a></td>
-                    </tr>
-                @empty
-                    <tr><td colspan="7" align="center">Belum ada transaksi peminjaman.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+@section('content')
+<style>
+    .loans-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .loan-toolbar {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+    .loan-filters {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    .loan-pill {
+        padding: 6px 13px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .loan-pill.active {
+        background: var(--accent);
+        border-color: var(--accent-deep);
+        color: var(--ink);
+        font-weight: 700;
+    }
+    .loan-status {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        background: var(--ice);
+        color: var(--ink);
+    }
+    .loan-status.returned {
+        background: #E8F1F7;
+        color: var(--muted);
+    }
+    .loan-status.late {
+        background: var(--sky);
+        color: var(--ink);
+        border: 1px solid var(--accent-deep);
+    }
+    .loan-actions-cell {
+        display: inline-flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: flex-end;
+    }
+    .loan-link {
+        color: var(--accent-deep);
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+    }
+    .loan-link:hover {
+        text-decoration: underline;
+        color: var(--ink);
+    }
+    .loan-link.muted {
+        color: var(--muted);
+    }
+</style>
 
-        <div style="margin-top: 14px;">
-            {{ $loans->links() }}
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Daftar Peminjaman</h1>
+        <p class="page-sub">Pantau transaksi peminjaman buku, jatuh tempo, status pengembalian, dan denda.</p>
+    </div>
+    <div class="loans-actions">
+        <a href="{{ route('dashboard') }}" class="btn btn-outline">Dashboard</a>
+        <a href="{{ route('books.index') }}" class="btn btn-outline">Buku</a>
+        <a href="{{ route('members.index') }}" class="btn btn-outline">Anggota</a>
+        <a href="{{ route('loans.create') }}" class="btn">+ Pinjam Buku</a>
+    </div>
+</div>
+
+<section class="panel">
+    @php $currentStatus = strtoupper((string) request('status', '')); @endphp
+    <div class="loan-toolbar">
+        <div class="loan-filters">
+            <a href="{{ route('loans.index') }}" class="loan-pill {{ $currentStatus === '' ? 'active' : '' }}">Semua</a>
+            <a href="{{ route('loans.index', ['status' => 'BORROWED']) }}" class="loan-pill {{ $currentStatus === 'BORROWED' ? 'active' : '' }}">Dipinjam</a>
+            <a href="{{ route('loans.index', ['status' => 'RETURNED']) }}" class="loan-pill {{ $currentStatus === 'RETURNED' ? 'active' : '' }}">Dikembalikan</a>
         </div>
     </div>
-</body>
-</html>
+
+    <table class="tbl">
+        <thead>
+            <tr>
+                <th>Kode</th>
+                <th>Anggota</th>
+                <th>Tgl Pinjam</th>
+                <th>Jatuh Tempo</th>
+                <th>Status</th>
+                <th>Denda</th>
+                <th style="text-align: right;">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($loans as $loan)
+                @php
+                    $statusRaw = strtoupper((string) ($loan->status ?? 'BORROWED'));
+                    $dueDate = $loan->due_date ?? $loan->due_at ?? null;
+                    $isReturned = in_array($statusRaw, ['RETURNED', 'DIKEMBALIKAN'], true);
+                    $isLate = !$isReturned && $dueDate && \Illuminate\Support\Carbon::parse($dueDate)->isPast();
+                    $fine = (int) ($loan->fine_amount ?? $loan->fine ?? 0);
+                @endphp
+                <tr>
+                    <td class="num" style="font-weight: 700;">{{ $loan->code ?? $loan->loan_code ?? ('PJM-' . $loan->id) }}</td>
+                    <td style="font-weight: 600;">{{ $loan->member->name ?? '-' }}</td>
+                    <td class="num" style="color: var(--muted);">
+                        {{ optional(\Illuminate\Support\Carbon::parse($loan->borrowed_at ?? $loan->loan_date ?? $loan->created_at))->format('d M Y') }}
+                    </td>
+                    <td class="num" style="color: var(--muted);">
+                        {{ $dueDate ? \Illuminate\Support\Carbon::parse($dueDate)->format('d M Y') : '-' }}
+                    </td>
+                    <td>
+                        <span class="loan-status {{ $isReturned ? 'returned' : ($isLate ? 'late' : '') }}">
+                            {{ $isReturned ? 'Dikembalikan' : ($isLate ? 'Terlambat' : 'Dipinjam') }}
+                        </span>
+                    </td>
+                    <td class="num" style="font-weight: {{ $fine > 0 ? '700' : '400' }}; color: {{ $fine > 0 ? 'var(--ink)' : 'var(--muted)' }};">
+                        Rp {{ number_format($fine, 0, ',', '.') }}
+                    </td>
+                    <td style="text-align: right;">
+                        <div class="loan-actions-cell">
+                            @if (\Illuminate\Support\Facades\Route::has('loans.show'))
+                                <a href="{{ route('loans.show', $loan) }}" class="loan-link">Detail</a>
+                            @endif
+                            @if (!$isReturned && \Illuminate\Support\Facades\Route::has('loans.return'))
+                                <form method="POST" action="{{ route('loans.return', $loan) }}" style="margin: 0;">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="loan-link">Kembalikan</button>
+                                </form>
+                            @endif
+                            @if (\Illuminate\Support\Facades\Route::has('loans.destroy'))
+                                <form method="POST" action="{{ route('loans.destroy', $loan) }}" onsubmit="return confirm('Hapus transaksi ini?')" style="margin: 0;">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="loan-link muted">Hapus</button>
+                                </form>
+                            @endif
+                        </div>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="7" style="text-align: center; color: var(--muted); padding: 36px;">
+                        Belum ada transaksi peminjaman.
+                    </td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+
+    @if (method_exists($loans, 'hasPages') && $loans->hasPages())
+        <div style="padding: 14px 20px; border-top: 1px solid var(--line);">
+            {{ $loans->withQueryString()->links() }}
+        </div>
+    @endif
+</section>
+@endsection
