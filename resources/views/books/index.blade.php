@@ -25,12 +25,25 @@
         overflow: hidden;
     }
     .book-cover {
-        aspect-ratio: 4 / 5;
+        position: relative;
+        aspect-ratio: 3 / 4;
         padding: 18px 16px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
         border-bottom: 1px solid var(--line);
+        overflow: hidden;
+    }
+    .book-cover.has-cover {
+        padding: 0;
+        background: var(--ice);
+    }
+    .book-cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+        display: block;
     }
     .tone-0 { background: var(--ice); color: var(--ink); }
     .tone-1 { background: var(--sky); color: var(--ink); }
@@ -64,6 +77,14 @@
         flex-direction: column;
         gap: 4px;
         flex: 1;
+    }
+    .book-meta-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        color: var(--muted);
     }
     .book-title {
         font-size: 14px;
@@ -165,6 +186,28 @@
         font-size: 12px;
         cursor: pointer;
     }
+    .thumb-mini {
+        width: 34px;
+        height: 44px;
+        object-fit: cover;
+        border-radius: 4px;
+        border: 1px solid var(--line);
+        display: block;
+    }
+    .thumb-placeholder {
+        width: 34px;
+        height: 44px;
+        border-radius: 4px;
+        border: 1px solid var(--line);
+        background: var(--ice);
+        color: var(--ink);
+        font-family: 'Fraunces', Georgia, serif;
+        font-size: 14px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
     @media (max-width: 1024px) {
         .shelf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
@@ -199,12 +242,20 @@
         <div class="shelf-grid">
             @foreach ($recommendedBooks as $idx => $rec)
                 <article class="book-card">
-                    <div class="book-cover tone-{{ $idx % 3 }}">
-                        <span class="cover-tag">{{ $rec->category->name ?? 'Umum' }}</span>
-                        <div class="cover-title">{{ $rec->title }}</div>
-                        <span class="cover-stock num">Tersedia {{ $rec->stock_available }}/{{ $rec->stock_total }}</span>
+                    <div class="book-cover tone-{{ $idx % 3 }} {{ $rec->cover_path ? 'has-cover' : '' }}">
+                        @if ($rec->cover_path)
+                            <img src="{{ asset('storage/' . $rec->cover_path) }}" alt="Sampul {{ $rec->title }}">
+                        @else
+                            <span class="cover-tag">{{ $rec->category->name ?? 'Umum' }}</span>
+                            <div class="cover-title">{{ $rec->title }}</div>
+                            <span class="cover-stock num">Tersedia {{ $rec->stock_available }}/{{ $rec->stock_total }}</span>
+                        @endif
                     </div>
                     <div class="book-body">
+                        <div class="book-meta-row">
+                            <span style="text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;">{{ $rec->category->name ?? 'Umum' }}</span>
+                            <span class="num" style="color: var(--accent-deep); font-weight: 700;">{{ $rec->stock_available }}/{{ $rec->stock_total }}</span>
+                        </div>
                         <div class="book-title" title="{{ $rec->title }}">{{ $rec->title }}</div>
                         <div class="book-author">{{ $rec->author }}</div>
                         <div class="book-foot">
@@ -260,12 +311,20 @@
             <div class="shelf-grid">
                 @foreach ($books as $idx => $book)
                     <article class="book-card">
-                        <div class="book-cover tone-{{ ($idx + 1) % 3 }}">
-                            <span class="cover-tag">{{ $book->category->name ?? '-' }}</span>
-                            <div class="cover-title">{{ $book->title }}</div>
-                            <span class="cover-stock num">Stok {{ $book->stock_available }}/{{ $book->stock_total }}</span>
+                        <div class="book-cover tone-{{ ($idx + 1) % 3 }} {{ $book->cover_path ? 'has-cover' : '' }}">
+                            @if ($book->cover_path)
+                                <img src="{{ asset('storage/' . $book->cover_path) }}" alt="Sampul {{ $book->title }}">
+                            @else
+                                <span class="cover-tag">{{ $book->category->name ?? '-' }}</span>
+                                <div class="cover-title">{{ $book->title }}</div>
+                                <span class="cover-stock num">Stok {{ $book->stock_available }}/{{ $book->stock_total }}</span>
+                            @endif
                         </div>
                         <div class="book-body">
+                            <div class="book-meta-row">
+                                <span style="text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;">{{ $book->category->name ?? '-' }}</span>
+                                <span class="num" style="color: var(--accent-deep); font-weight: 700;">{{ $book->stock_available }}/{{ $book->stock_total }}</span>
+                            </div>
                             <div class="book-title" title="{{ $book->title }}">{{ $book->title }}</div>
                             <div class="book-author">{{ $book->author }}</div>
                             <div class="book-foot" style="gap: 10px;">
@@ -287,6 +346,7 @@
         <table class="tbl">
             <thead>
                 <tr>
+                    <th>Sampul</th>
                     <th>ISBN</th>
                     <th>Judul</th>
                     <th>Kategori</th>
@@ -298,6 +358,13 @@
             <tbody>
                 @forelse ($books as $book)
                     <tr>
+                        <td>
+                            @if ($book->cover_path)
+                                <img src="{{ asset('storage/' . $book->cover_path) }}" alt="Sampul {{ $book->title }}" class="thumb-mini">
+                            @else
+                                <div class="thumb-placeholder">{{ strtoupper(substr($book->title, 0, 1)) }}</div>
+                            @endif
+                        </td>
                         <td class="num">{{ $book->isbn }}</td>
                         <td style="font-weight: 600;">{{ $book->title }}</td>
                         <td>{{ $book->category->name ?? '-' }}</td>
@@ -313,7 +380,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" style="text-align:center; color: var(--muted); padding: 32px;">Belum ada buku.</td></tr>
+                    <tr><td colspan="7" style="text-align:center; color: var(--muted); padding: 32px;">Belum ada buku.</td></tr>
                 @endforelse
             </tbody>
         </table>

@@ -36,6 +36,9 @@
         font-family: inherit;
         font-size: 14px;
     }
+    .field input[type="file"] {
+        padding: 8px 10px;
+    }
     .field input:focus,
     .field select:focus {
         outline: 2px solid var(--accent);
@@ -63,11 +66,11 @@
         <h1 class="page-title">Edit Buku</h1>
         <p class="page-sub">{{ $book->title }}</p>
     </div>
-    
+    <a href="{{ route('books.index') }}" class="btn btn-outline">Kembali</a>
 </div>
 
 <section class="panel form-panel">
-    <form method="POST" action="{{ route('books.update', $book) }}">
+    <form method="POST" action="{{ route('books.update', $book) }}" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
@@ -118,10 +121,23 @@
             </div>
         </div>
 
-        <div class="field" style="max-width: 280px;">
-            <label for="stock_total">Stok Total</label>
-            <input id="stock_total" type="number" name="stock_total" min="0" value="{{ old('stock_total', $book->stock_total) }}" required>
-            <div class="field-hint num">Sedang tersedia: {{ $book->stock_available }} / {{ $book->stock_total }}</div>
+        <div class="field-grid">
+            <div class="field">
+                <label for="stock_total">Stok Total</label>
+                <input id="stock_total" type="number" name="stock_total" min="0" value="{{ old('stock_total', $book->stock_total) }}" required>
+                <div class="field-hint num">Sedang tersedia: {{ $book->stock_available }} / {{ $book->stock_total }}</div>
+            </div>
+
+            <div class="field">
+                <label for="cover">Sampul Buku (JPG, PNG, WEBP · maks 2MB)</label>
+                <input id="cover" type="file" name="cover" accept="image/jpeg,image/png,image/webp">
+                @if ($book->cover_path)
+                    <div style="margin-top: 8px; display: flex; align-items: center; gap: 10px;">
+                        <img src="{{ asset('storage/' . $book->cover_path) }}" alt="{{ $book->title }}" style="width: 48px; height: 64px; object-fit: cover; border-radius: 4px; border: 1px solid var(--line);">
+                        <span style="font-size: 12px; color: var(--muted);">Sampul saat ini</span>
+                    </div>
+                @endif
+            </div>
         </div>
 
         <div class="form-actions">

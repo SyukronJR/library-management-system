@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Book;
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class BookController extends Controller
 {
@@ -60,8 +61,13 @@ class BookController extends Controller
             'publisher' => ['nullable', 'string', 'max:150'],
             'publish_year' => ['nullable', 'integer', 'min:1900', 'max:' . date('Y')],
             'shelf_location' => ['nullable', 'string', 'max:50'],
+            'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'stock_total' => ['required', 'integer', 'min:0'],
         ]);
+
+        if ($request->hasFile('cover')) {
+            $data['cover_path'] = $request->file('cover')->store('books', 'public');
+        }
 
         $data['stock_available'] = $data['stock_total'];
         Book::create($data);
@@ -85,6 +91,7 @@ class BookController extends Controller
             'publisher' => ['nullable', 'string', 'max:150'],
             'publish_year' => ['nullable', 'integer', 'min:1900', 'max:' . date('Y')],
             'shelf_location' => ['nullable', 'string', 'max:50'],
+            'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'stock_total' => ['required', 'integer', 'min:0'],
         ]);
 
@@ -93,6 +100,13 @@ class BookController extends Controller
             return back()->withErrors([
                 'stock_total' => "Stok total tidak boleh kurang dari jumlah yang sedang dipinjam ({$borrowedCount}).",
             ])->withInput();
+        }
+
+        if ($request->hasFile('cover')) {
+            if ($book->cover_path) {
+                Storage::disk('public')->delete($book->cover_path);
+            }
+            $data['cover_path'] = $request->file('cover')->store('books', 'public');
         }
 
         $data['stock_available'] = $data['stock_total'] - $borrowedCount;
@@ -105,6 +119,10 @@ class BookController extends Controller
     {
         if ($book->loanDetails()->exists()) {
             return back()->withErrors(['book' => 'Buku sudah punya riwayat transaksi dan tidak bisa dihapus.']);
+        }
+
+        if ($book->cover_path) {
+            Storage::disk('public')->delete($book->cover_path);
         }
 
         $book->delete();

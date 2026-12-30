@@ -112,9 +112,22 @@
             </div>
         </div>
 
-        <div class="field" style="max-width: 240px;">
-            <label for="stock_total">Stok Total</label>
-            <input id="stock_total" type="number" name="stock_total" min="0" value="{{ old('stock_total', 1) }}" required>
+        <div class="field-grid">
+            <div class="field">
+                <label for="stock_total">Stok Total</label>
+                <input id="stock_total" type="number" name="stock_total" min="0" value="{{ old('stock_total', isset($book) ? $book->stock_total : 1) }}" required>
+            </div>
+
+            <div class="field">
+                <label for="cover">Sampul Buku (JPG, PNG, WEBP · maks 2MB)</label>
+                <input id="cover" type="file" name="cover" accept="image/jpeg,image/png,image/webp">
+                @if (isset($book) && $book->cover_path)
+                    <div style="margin-top: 8px; display: flex; align-items: center; gap: 10px;">
+                        <img src="{{ asset('storage/' . $book->cover_path) }}" alt="{{ $book->title }}" style="width: 48px; height: 64px; object-fit: cover; border-radius: 4px; border: 1px solid var(--line);">
+                        <span style="font-size: 12px; color: var(--muted);">Sampul saat ini</span>
+                    </div>
+                @endif
+            </div>
         </div>
 
         <div class="form-actions">
