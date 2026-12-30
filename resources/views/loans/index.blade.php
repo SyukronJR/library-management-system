@@ -90,9 +90,6 @@
         <p class="page-sub">Pantau transaksi peminjaman buku, jatuh tempo, status pengembalian, dan denda.</p>
     </div>
     <div class="loans-actions">
-        <a href="{{ route('dashboard') }}" class="btn btn-outline">Dashboard</a>
-        <a href="{{ route('books.index') }}" class="btn btn-outline">Buku</a>
-        <a href="{{ route('members.index') }}" class="btn btn-outline">Anggota</a>
         <a href="{{ route('loans.create') }}" class="btn">+ Pinjam Buku</a>
     </div>
 </div>
