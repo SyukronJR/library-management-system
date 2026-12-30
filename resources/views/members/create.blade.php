@@ -1,50 +1,118 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tambah Anggota</title>
-</head>
-<body style="font-family: sans-serif; background: #F8F0E1; padding: 24px;">
-    <div style="max-width: 600px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 10px;">
-        <h2 style="margin-top: 0; color: #0D6E5D;">Tambah Anggota</h2>
+@extends('layouts.app')
 
-        @if ($errors->any())
-            <p style="color: #b91c1c;">{{ $errors->first() }}</p>
-        @endif
+@section('title', 'Tambah Anggota')
 
-        <form method="POST" action="{{ route('members.store') }}">
-            @csrf
-            <div style="margin-bottom: 10px;">
-                <label>Kode Anggota</label><br>
-                <input type="text" name="member_code" value="{{ old('member_code', 'AGT-') }}" required style="width: 100%; padding: 8px;">
+@section('content')
+<style>
+    .member-form-panel {
+        width: 100%;
+        max-width: 100%;
+        padding: 28px 30px;
+    }
+    .member-field-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+    .member-field {
+        margin-bottom: 16px;
+    }
+    .member-field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        margin-bottom: 6px;
+    }
+    .member-field input,
+    .member-field select,
+    .member-field textarea {
+        width: 100%;
+        padding: 10px 13px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 14px;
+    }
+    .member-field textarea {
+        min-height: 96px;
+        resize: vertical;
+    }
+    .member-field input:focus,
+    .member-field select:focus,
+    .member-field textarea:focus {
+        outline: none;
+        border-color: var(--accent-deep);
+        box-shadow: 0 0 0 3px rgba(118, 159, 205, 0.25);
+        background: var(--panel);
+    }
+    .member-form-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-top: 10px;
+    }
+    @media (max-width: 640px) {
+        .member-field-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Tambah Anggota</h1>
+        <p class="page-sub">Daftarkan anggota baru untuk keperluan peminjaman buku perpustakaan.</p>
+    </div>
+</div>
+
+<section class="panel member-form-panel">
+    <form method="POST" action="{{ route('members.store') }}">
+        @csrf
+
+        <div class="member-field-grid">
+            <div class="member-field">
+                <label for="code">Kode Anggota</label>
+                <input id="code" type="text" name="code" value="{{ old('code', 'AGT-') }}" required>
             </div>
-            <div style="margin-bottom: 10px;">
-                <label>Nama</label><br>
-                <input type="text" name="name" value="{{ old('name') }}" required style="width: 100%; padding: 8px;">
-            </div>
-            <div style="margin-bottom: 10px;">
-                <label>No. HP</label><br>
-                <input type="text" name="phone" value="{{ old('phone') }}" style="width: 100%; padding: 8px;">
-            </div>
-            <div style="margin-bottom: 10px;">
-                <label>Alamat</label><br>
-                <textarea name="address" rows="3" style="width: 100%; padding: 8px;">{{ old('address') }}</textarea>
-            </div>
-            <div style="margin-bottom: 10px;">
-                <label>Status</label><br>
-                <select name="status" style="width: 100%; padding: 8px;">
-                    <option value="ACTIVE" @selected(old('status') === 'ACTIVE')>ACTIVE</option>
-                    <option value="SUSPENDED" @selected(old('status') === 'SUSPENDED')>SUSPENDED</option>
+
+            <div class="member-field">
+                <label for="status">Status</label>
+                <select id="status" name="status" required>
+                    <option value="ACTIVE" @selected(old('status', 'ACTIVE') === 'ACTIVE')>ACTIVE</option>
+                    <option value="INACTIVE" @selected(old('status') === 'INACTIVE')>INACTIVE</option>
                 </select>
             </div>
-            <div style="margin-bottom: 16px;">
-                <label>Tanggal Bergabung</label><br>
-                <input type="date" name="joined_at" value="{{ old('joined_at', date('Y-m-d')) }}" required style="width: 100%; padding: 8px;">
+        </div>
+
+        <div class="member-field-grid">
+            <div class="member-field">
+                <label for="name">Nama</label>
+                <input id="name" type="text" name="name" value="{{ old('name') }}" placeholder="Nama lengkap anggota" required>
             </div>
-            <button type="submit" style="padding: 10px 18px; background: #0D6E5D; color: #fff; border: none; border-radius: 6px;">Simpan</button>
-            <a href="{{ route('members.index') }}" style="margin-left: 10px;">Batal</a>
-        </form>
-    </div>
-</body>
-</html>
+
+            <div class="member-field">
+                <label for="phone">No. HP</label>
+                <input id="phone" type="text" name="phone" value="{{ old('phone') }}" placeholder="08xxxxxxxxxx">
+            </div>
+        </div>
+
+        <div class="member-field">
+            <label for="address">Alamat</label>
+            <textarea id="address" name="address" placeholder="Alamat domisili anggota">{{ old('address') }}</textarea>
+        </div>
+
+        <div class="member-field">
+            <label for="joined_at">Tanggal Bergabung</label>
+            <input id="joined_at" type="date" name="joined_at" value="{{ old('joined_at', now()->toDateString()) }}" required>
+        </div>
+
+        <div class="member-form-actions">
+            <button type="submit" class="btn">Simpan</button>
+            <a href="{{ route('members.index') }}" class="btn btn-outline">Batal</a>
+        </div>
+    </form>
+</section>
+@endsection
