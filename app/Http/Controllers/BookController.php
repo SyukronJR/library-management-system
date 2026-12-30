@@ -18,6 +18,7 @@ class BookController extends Controller
 
         $recommendedBooks = Book::with('category')
             ->withSum('loanDetails as total_borrowed', 'qty')
+            ->orderByDesc('is_recommended')
             ->orderByDesc('total_borrowed')
             ->orderByDesc('stock_available')
             ->limit(4)
@@ -63,12 +64,14 @@ class BookController extends Controller
             'shelf_location' => ['nullable', 'string', 'max:50'],
             'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'stock_total' => ['required', 'integer', 'min:0'],
+            'is_recommended' => ['nullable', 'boolean'],
         ]);
 
         if ($request->hasFile('cover')) {
             $data['cover_path'] = $request->file('cover')->store('books', 'public');
         }
 
+        $data['is_recommended'] = $request->boolean('is_recommended');
         $data['stock_available'] = $data['stock_total'];
         Book::create($data);
 
@@ -93,6 +96,7 @@ class BookController extends Controller
             'shelf_location' => ['nullable', 'string', 'max:50'],
             'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'stock_total' => ['required', 'integer', 'min:0'],
+            'is_recommended' => ['nullable', 'boolean'],
         ]);
 
         $borrowedCount = max(0, $book->stock_total - $book->stock_available);
@@ -109,6 +113,7 @@ class BookController extends Controller
             $data['cover_path'] = $request->file('cover')->store('books', 'public');
         }
 
+        $data['is_recommended'] = $request->boolean('is_recommended');
         $data['stock_available'] = $data['stock_total'] - $borrowedCount;
         $book->update($data);
 

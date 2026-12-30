@@ -140,6 +140,13 @@
             </div>
         </div>
 
+        <div class="field">
+            <label style="display: flex; align-items: center; gap: 8px; text-transform: none; letter-spacing: 0; cursor: pointer;">
+                <input type="checkbox" name="is_recommended" value="1" @checked(old('is_recommended', $book->is_recommended ?? false)) style="width: auto;">
+                <span>Tampilkan di Rekomendasi</span>
+            </label>
+        </div>
+
         <div class="form-actions">
             <button type="submit" class="btn">Simpan Perubahan</button>
             <a href="{{ route('books.index') }}" class="btn btn-outline">Batal</a>

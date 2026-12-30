@@ -17,9 +17,17 @@ class Book extends Model
     'publish_year',
     'shelf_location',
     'cover_path',
+    'is_recommended',
     'stock_total',
     'stock_available',
 ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_recommended' => 'boolean',
+        ];
+    }
 
     public function category(): BelongsTo
     {

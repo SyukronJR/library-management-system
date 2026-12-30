@@ -18,8 +18,15 @@
             --muted: #556C82;
             --line: rgba(30, 51, 71, 0.14);
             --panel: #FFFFFF;
+
+            --sidebar-bg: #3F6284;
+            --sidebar-border: rgba(255, 255, 255, 0.14);
+            --sidebar-ink: #EAF2F8;
+            --sidebar-muted: #BDD3E6;
+            --sidebar-hover: rgba(255, 255, 255, 0.11);
+            --sidebar-active: #567EA4;
         }
-        * { box-sizing: border-box; }
+        *, *::before, *::after { box-sizing: border-box; }
         body {
             margin: 0;
             background: var(--bg);
@@ -35,8 +42,9 @@
             position: fixed;
             inset: 0 auto 0 0;
             width: 256px;
-            background: var(--ice);
-            border-right: 1px solid var(--line);
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--sidebar-border);
+            color: var(--sidebar-ink);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -44,7 +52,7 @@
         }
         .brand-block {
             padding: 0 10px 22px;
-            border-bottom: 1px solid var(--line);
+            border-bottom: 1px solid var(--sidebar-border);
             margin-bottom: 18px;
         }
         .brand-kicker {
@@ -52,7 +60,7 @@
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.14em;
-            color: var(--accent-deep);
+            color: var(--sidebar-muted);
         }
         .brand-title {
             margin: 6px 0 0;
@@ -60,7 +68,7 @@
             font-size: 26px;
             font-weight: 700;
             letter-spacing: -0.02em;
-            color: var(--ink);
+            color: #FFFFFF;
             text-decoration: none;
             display: block;
         }
@@ -73,24 +81,37 @@
             position: relative;
             display: flex;
             align-items: center;
+            gap: 11px;
             padding: 11px 14px;
             border-radius: 8px;
-            color: var(--ink);
+            color: var(--sidebar-ink);
             text-decoration: none;
             font-size: 14px;
             font-weight: 500;
-            transition: background 0.15s ease;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .nav-item svg {
+            width: 17px;
+            height: 17px;
+            flex-shrink: 0;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
         }
         .nav-item:hover {
-            background: rgba(185, 215, 234, 0.55);
+            background: var(--sidebar-hover);
+            color: #FFFFFF;
         }
         .nav-item.active {
-            background: var(--panel);
+            background: var(--sidebar-active);
+            color: #FFFFFF;
             font-weight: 700;
-            box-shadow: inset 3px 0 0 var(--accent-deep);
+            box-shadow: inset 3px 0 0 var(--ice);
         }
         .side-footer {
-            border-top: 1px solid var(--line);
+            border-top: 1px solid var(--sidebar-border);
             padding-top: 16px;
             display: flex;
             flex-direction: column;
@@ -102,14 +123,24 @@
         .admin-name {
             font-size: 13px;
             font-weight: 700;
-            color: var(--ink);
+            color: #FFFFFF;
         }
         .admin-role {
             font-size: 11px;
-            color: var(--muted);
+            color: var(--sidebar-muted);
             letter-spacing: 0.06em;
             text-transform: uppercase;
             margin-top: 2px;
+        }
+        .side-footer .btn-outline {
+            background: rgba(255, 255, 255, 0.09);
+            border-color: rgba(255, 255, 255, 0.28);
+            color: #FFFFFF;
+        }
+        .side-footer .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.18);
+            border-color: #FFFFFF;
+            color: #FFFFFF;
         }
         .content-area {
             margin-left: 256px;
@@ -229,7 +260,7 @@
                 position: static;
                 width: 100%;
                 border-right: none;
-                border-bottom: 1px solid var(--line);
+                border-bottom: 1px solid var(--sidebar-border);
                 padding: 18px;
             }
             .app-shell { flex-direction: column; }
@@ -247,11 +278,26 @@
             </div>
 
             <nav class="side-nav" aria-label="Navigasi Panel Admin">
-                <a href="{{ route('dashboard') }}" class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">Dashboard</a>
-                <a href="{{ route('categories.index') }}" class="nav-item {{ request()->routeIs('categories.*') ? 'active' : '' }}">Kategori</a>
-                <a href="{{ route('books.index') }}" class="nav-item {{ request()->routeIs('books.*') ? 'active' : '' }}">Buku</a>
-                <a href="{{ route('members.index') }}" class="nav-item {{ request()->routeIs('members.*') ? 'active' : '' }}">Anggota</a>
-                <a href="{{ route('loans.index') }}" class="nav-item {{ request()->routeIs('loans.*') ? 'active' : '' }}">Peminjaman</a>
+                <a href="{{ route('dashboard') }}" class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+                    <span>Dashboard</span>
+                </a>
+                <a href="{{ route('categories.index') }}" class="nav-item {{ request()->routeIs('categories.*') ? 'active' : '' }}">
+                    <svg viewBox="0 0 24 24"><path d="M4 6h7l2 2h7v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6z"/></svg>
+                    <span>Kategori</span>
+                </a>
+                <a href="{{ route('books.index') }}" class="nav-item {{ request()->routeIs('books.*') ? 'active' : '' }}">
+                    <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                    <span>Buku</span>
+                </a>
+                <a href="{{ route('members.index') }}" class="nav-item {{ request()->routeIs('members.*') ? 'active' : '' }}">
+                    <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span>Anggota</span>
+                </a>
+                <a href="{{ route('loans.index') }}" class="nav-item {{ request()->routeIs('loans.*') ? 'active' : '' }}">
+                    <svg viewBox="0 0 24 24"><path d="M8 7h12m0 0-4-4m4 4-4 4"/><path d="M16 17H4m0 0 4 4m-4-4 4-4"/></svg>
+                    <span>Peminjaman</span>
+                </a>
             </nav>
         </div>
 
