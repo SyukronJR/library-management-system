@@ -11,8 +11,19 @@ class BookController extends Controller
     public function index(Request $request)
     {
         $q = $request->string('q')->toString();
+        $categoryId = $request->integer('category_id') ?: null;
+
+        $categories = Category::orderBy('name')->get();
+
+        $recommendedBooks = Book::with('category')
+            ->withSum('loanDetails as total_borrowed', 'qty')
+            ->orderByDesc('total_borrowed')
+            ->orderByDesc('stock_available')
+            ->limit(4)
+            ->get();
 
         $books = Book::with('category')
+            ->when($categoryId, fn ($query) => $query->where('category_id', $categoryId))
             ->when($q, function ($query) use ($q) {
                 $query->where(function ($sub) use ($q) {
                     $sub->where('title', 'like', "%{$q}%")
@@ -21,10 +32,16 @@ class BookController extends Controller
                 });
             })
             ->latest()
-            ->paginate(10)
+            ->paginate(12)
             ->withQueryString();
 
-        return view('books.index', compact('books', 'q'));
+        return view('books.index', compact(
+            'books',
+            'categories',
+            'recommendedBooks',
+            'q',
+            'categoryId'
+        ));
     }
 
     public function create()
