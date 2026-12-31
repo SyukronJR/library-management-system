@@ -63,34 +63,40 @@ perpustakaan/
 │   └── web.php                         # Admin, catalog, and member/* routes
 └── README.md
 
-
 ```
 
-Local Setup (Windows PowerShell)
-Configure Laravel environment in .env:
+## Local Setup (Windows PowerShell)
 
-Cuplikan kode
+1. **Configure Laravel environment** in `.env`:
+
+```env
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_DATABASE=perpustakaan_db
 DB_USERNAME=root
 DB_PASSWORD=
-Run migrations & clear caches:
+```
 
-PowerShell
+2. **Run migrations & clear caches**:
+
+```powershell
 cd C:\Users\muham\PROJECT\perpustakaan
 php artisan migrate
 php artisan optimize:clear
-Start Laravel server:
+```
 
-PowerShell
+3. **Start Laravel server**:
+
+```powershell
 php artisan serve
-Verify workflows:
+```
 
-Admin: Sign in at http://127.0.0.1:8000/login, manage books/members, and check self-service + admin loans at /loans.
+4. **Verify workflows**:
 
-Member (Incognito recommended): Register at http://127.0.0.1:8000/member/register or sign in at http://127.0.0.1:8000/member/login, open a book (/catalog/{book}), click Ajukan Pinjam, and verify at /member/loans.
+- **Admin**: Sign in at `[http://127.0.0.1:8000/login](http://127.0.0.1:8000/login)`, manage books/members, and check self-service + admin loans at `/loans`.
+- **Member (Incognito recommended)**: Register at `[http://127.0.0.1:8000/member/register](http://127.0.0.1:8000/member/register)` or sign in at `[http://127.0.0.1:8000/member/login](http://127.0.0.1:8000/member/login)`, open a book (`/catalog/{book}`), click **Ajukan Pinjam**, and verify at `/member/loans`.
 
-Author
-Developed by Muhammad Syukron (GitHub: SyukronJR).
+## Author
+
+Developed by **Muhammad Syukron** ([GitHub: SyukronJR](https://github.com/SyukronJR)).
