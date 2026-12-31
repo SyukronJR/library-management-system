@@ -59,6 +59,7 @@ class LoanController extends Controller
                     'loan_date' => $data['loan_date'],
                     'due_date' => $data['due_date'],
                     'status' => 'BORROWED',
+                    'source' => 'ADMIN',
                     'fine_amount' => 0,
                 ]);
 

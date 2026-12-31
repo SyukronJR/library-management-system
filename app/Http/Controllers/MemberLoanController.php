@@ -8,7 +8,6 @@ use App\Models\LoanDetail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class MemberLoanController extends Controller
 {
@@ -16,7 +15,7 @@ class MemberLoanController extends Controller
     {
         $member = Auth::guard('member')->user();
 
-        $loans = Loan::with(['details.book'])
+        $loans = Loan::with(['user', 'details.book'])
             ->where('member_id', $member->id)
             ->latest()
             ->paginate(10);
@@ -42,14 +41,16 @@ class MemberLoanController extends Controller
                     throw new \RuntimeException('Stok buku tidak mencukupi.');
                 }
 
-                $code = 'PJM-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
+                $loanCode = 'PJM-' . now()->format('YmdHis') . '-' . random_int(10, 99);
 
                 $loan = Loan::create([
+                    'loan_code' => $loanCode,
                     'member_id' => $member->id,
-                    'code' => $code,
+                    'user_id' => null,
                     'loan_date' => now()->toDateString(),
                     'due_date' => now()->addDays(7)->toDateString(),
                     'status' => 'BORROWED',
+                    'source' => 'SELF_SERVICE',
                     'fine_amount' => 0,
                 ]);
 
@@ -65,6 +66,6 @@ class MemberLoanController extends Controller
             return back()->withErrors(['loan' => $e->getMessage()]);
         }
 
-        return redirect()->route('member.loans')->with('success', 'Pengajuan peminjaman berhasil dicatat.');
+        return redirect()->route('member.loans')->with('success', 'Pengajuan peminjaman mandiri berhasil dicatat.');
     }
 }
