@@ -1,58 +1,96 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+<div align="center">
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+# Perpustakaan (Dual-User Library Management)
 
-## About Laravel
+![Laravel](https://img.shields.io/badge/Laravel-13.49.0-FF2D20?style=flat-square&logo=laravel&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.3.30-777BB4?style=flat-square&logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8.x-4479A1?style=flat-square&logo=mysql&logoColor=white)
+![Blade](https://img.shields.io/badge/Blade-Templates-F05340?style=flat-square&logo=laravel&logoColor=white)
+![PowerShell](https://img.shields.io/badge/PowerShell-Windows-5391FE?style=flat-square&logo=powershell&logoColor=white)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+</div>
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Library management system built with **Laravel 13** and **MySQL** featuring a dual-user architecture: an admin panel for catalog, member, and loan operations, plus a public catalog with member authentication and self-service borrowing.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Key Features
 
-## Learning Laravel
+- **Dual-Guard Authentication**: Separate guards (`web` for admins on `users` table, `member` for members on `members` table) with guest/user redirect rules in `bootstrap/app.php` for `/login` vs `/member/login` and `/member/register`.
+- **Member Registration & Code Generation**: Self-service registration (`MemberAuthController`) with unique `AGT-XXXXXX` `member_code` generation and automatic `member` guard login.
+- **Public Catalog & Book Detail**: Browse books (`CatalogController`), inspect availability/stock, and submit loan requests from `/catalog/{book}`.
+- **Dual-Channel Loans (Self-Service & Admin)**:
+  - **Mandiri (`SELF_SERVICE`)**: Members submit loans from the catalog (`MemberLoanController@store`) with `user_id = null`, `source = 'SELF_SERVICE'`, stock locking (`lockForUpdate`), and atomic `stock_available` decrement.
+  - **Datang ke Perpustakaan (`ADMIN`)**: Admins record walk-in loans (`LoanController@store`) with `user_id` set to the active admin and `source = 'ADMIN'`.
+- **Admin Loan & Return Management**: Review all loans (including self-service submissions), inspect details, and process returns (`GOOD`, `DAMAGED`, `LOST`) with late/condition fine calculation (`/loans`, `/loans/{loan}/return`).
+- **Member Loan History**: Dedicated `/member/loans` page showing a member's own borrowing records, due dates, status, and fines.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Tech Stack
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- **Web App**: Laravel 13.49.0, PHP 8.3.30, Eloquent ORM, Blade
+- **Database**: MySQL (`users`, `members`, `categories`, `books`, `loans`, `loan_details`, `sessions`)
+- **Tooling**: VS Code, Windows PowerShell, Git
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Folder Structure
 
-## Agentic Development
+```text
+perpustakaan/
+├── app/
+│   ├── Http/Controllers/
+│   │   ├── CatalogController.php
+│   │   ├── LoanController.php
+│   │   ├── MemberAuthController.php
+│   │   └── MemberLoanController.php
+│   └── Models/
+│       ├── Book.php
+│       ├── Loan.php
+│       ├── LoanDetail.php
+│       └── Member.php
+├── bootstrap/
+│   └── app.php                         # Multi-guard guest & authenticated redirects
+├── config/
+│   └── auth.php                        # web & member guards/providers
+├── database/
+│   └── migrations/
+│       ├── ..._add_auth_columns_to_members_table.php
+│       └── ..._add_source_and_nullable_user_id_to_loans_table.php
+├── resources/views/
+│   ├── catalog/
+│   ├── layouts/catalog.blade.php
+│   └── member/
+│       ├── login.blade.php
+│       ├── loans.blade.php
+│       └── register.blade.php
+├── routes/
+│   └── web.php                         # Admin, catalog, and member/* routes
+└── README.md
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
 
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Local Setup (Windows PowerShell)
+Configure Laravel environment in .env:
 
-## Contributing
+Cuplikan kode
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=perpustakaan_db
+DB_USERNAME=root
+DB_PASSWORD=
+Run migrations & clear caches:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+PowerShell
+cd C:\Users\muham\PROJECT\perpustakaan
+php artisan migrate
+php artisan optimize:clear
+Start Laravel server:
 
-## Code of Conduct
+PowerShell
+php artisan serve
+Verify workflows:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Admin: Sign in at http://127.0.0.1:8000/login, manage books/members, and check self-service + admin loans at /loans.
 
-## Security Vulnerabilities
+Member (Incognito recommended): Register at http://127.0.0.1:8000/member/register or sign in at http://127.0.0.1:8000/member/login, open a book (/catalog/{book}), click Ajukan Pinjam, and verify at /member/loans.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Author
+Developed by Muhammad Syukron (GitHub: SyukronJR).
